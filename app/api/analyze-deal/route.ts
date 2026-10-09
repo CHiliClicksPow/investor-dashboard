@@ -1,96 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
+import { callAI, extractJsonObject } from '@/lib/ai';
+import { runMatching } from '@/lib/matching';
 import * as XLSX from 'xlsx';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-
-const GEMINI_MODEL = 'gemini-3.1-flash-lite';
-const GROQ_MODEL = 'openai/gpt-oss-120b';
-
-async function callGemini(prompt: string, attempt = 1): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error('GEMINI_API_KEY is not configured on the server.');
-
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-    }
-  );
-
-  if (!res.ok) {
-    const errText = await res.text();
-    // Gemini's free tier occasionally returns 503 (overloaded) or 429 (rate
-    // limited) — these are transient, so retry a couple of times with a
-    // short delay before giving up.
-    if ((res.status === 503 || res.status === 429) && attempt < 3) {
-      await new Promise((r) => setTimeout(r, attempt * 2000));
-      return callGemini(prompt, attempt + 1);
-    }
-    throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 300)}`);
-  }
-
-  const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join('') || '';
-}
-
-async function callGroq(prompt: string): Promise<string> {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) throw new Error('GROQ_API_KEY is not configured on the server.');
-
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages: [{ role: 'user', content: prompt }],
-    }),
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Groq API error (${res.status}): ${errText.slice(0, 300)}`);
-  }
-
-  const data = await res.json();
-  return data?.choices?.[0]?.message?.content || '';
-}
-
-// Tries each configured AI provider in order, falling back to the next one
-// if the previous fails (e.g. temporary overload) — so a single provider
-// having a bad day never blocks the whole feature.
-async function callAI(prompt: string): Promise<{ text: string; provider: string }> {
-  const errors: string[] = [];
-
-  if (process.env.GEMINI_API_KEY) {
-    try {
-      return { text: await callGemini(prompt), provider: 'Gemini' };
-    } catch (e: any) {
-      errors.push(e.message);
-    }
-  }
-
-  if (process.env.GROQ_API_KEY) {
-    try {
-      return { text: await callGroq(prompt), provider: 'Groq' };
-    } catch (e: any) {
-      errors.push(e.message);
-    }
-  }
-
-  throw new Error(`All AI providers failed. ${errors.join(' | ')}`);
-}
-
-function extractJsonObject(text: string): any {
-  const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
-  const start = cleaned.indexOf('{');
-  const end = cleaned.lastIndexOf('}');
-  if (start === -1 || end === -1) throw new Error('No JSON object found in AI response.');
-  return JSON.parse(cleaned.slice(start, end + 1));
-}
 
 // PPTX files are ZIP archives of XML slides — pull the visible text out of
 // each slide's XML without needing a heavy/unreliable PPTX-specific library.
@@ -213,20 +128,15 @@ Based on everything above, respond with ONLY a raw JSON object (no markdown, no 
     await supabase.from('deals').update(updates).eq('id', dealId);
     const finalDeal = { ...deal, ...updates };
 
-    // --- 4. Populate matches using the existing free, reliable rule-based matcher ---
-    // (No AI involved here — this is just the sector/stage/geography/ticket-size
-    // SQL scoring, which is fast and has no token limits to worry about.)
-    await supabase.rpc('match_investors_for_deal', { p_deal_id: dealId });
-
-    const { count: matchCount } = await supabase
-      .from('deal_matches')
-      .select('id', { count: 'exact', head: true })
-      .eq('deal_id', dealId);
+    // --- 4. Populate matches using the rule-based SQL matcher (sector/stage/
+    // geography/ticket size, plus the advisor's investor preference if any).
+    const match = await runMatching(supabase, dealId);
 
     return NextResponse.json({
       success: true,
       extracted,
-      matchCount: matchCount || 0,
+      matchCount: match.matchCount,
+      warning: match.warning,
       provider: extractionProvider,
     });
   } catch (err: any) {

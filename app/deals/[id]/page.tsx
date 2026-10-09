@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import NavBar from '@/components/NavBar';
 import LoadingLogo from '@/components/LoadingLogo';
+import PreferenceInput from '@/components/PreferenceInput';
 
 function classifyInvestorType(type: string | null | undefined): 'VC' | 'Angels' | 'HNI' | 'Others' {
   const t = (type || '').toLowerCase();
@@ -29,6 +30,10 @@ export default function DealDetailPage() {
   const [lastMatchedAt, setLastMatchedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [matchNotice, setMatchNotice] = useState<string | null>(null);
+  const [editingPref, setEditingPref] = useState(false);
+  const [prefDraft, setPrefDraft] = useState('');
+  const [savingPref, setSavingPref] = useState(false);
 
   async function loadDeal() {
     const { data } = await supabase.from('deals').select('*').eq('id', id).single();
@@ -51,12 +56,48 @@ export default function DealDetailPage() {
   async function runMatching() {
     setMatching(true);
     setSelectedCategory(null);
-    const { error } = await supabase.rpc('match_investors_for_deal', { p_deal_id: id });
-    if (!error) {
-      await loadMatches();
-      setLastMatchedAt(new Date());
+    setMatchNotice(null);
+    try {
+      // The server applies the deal's investor preference (if any) while matching.
+      const res = await fetch('/api/match-deal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealId: id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Matching failed.');
+      if (data.warning) setMatchNotice(data.warning);
+    } catch (e: any) {
+      // Fall back to the standard matcher so the button never just does nothing.
+      const { error } = await supabase.rpc('match_investors_for_deal', { p_deal_id: id });
+      if (error) {
+        setMatchNotice('Matching failed: ' + (e?.message || error.message));
+      } else if (deal?.investor_preference) {
+        setMatchNotice(`Your investor preference could not be applied this time (${e?.message || 'unknown error'}). Showing standard matches.`);
+      }
     }
+    await Promise.all([loadMatches(), loadDeal()]);
+    setLastMatchedAt(new Date());
     setMatching(false);
+  }
+
+  async function savePreference() {
+    setSavingPref(true);
+    setMatchNotice(null);
+    // Clearing the saved keywords makes the next run re-read the new wording.
+    const { error } = await supabase
+      .from('deals')
+      .update({ investor_preference: prefDraft.trim() || null, preference_keywords: null })
+      .eq('id', id);
+    if (error) {
+      setMatchNotice('Could not save the preference: ' + error.message);
+      setSavingPref(false);
+      return;
+    }
+    await loadDeal();
+    setEditingPref(false);
+    setSavingPref(false);
+    await runMatching();
   }
 
   async function analyzeWithAI() {
@@ -215,6 +256,77 @@ export default function DealDetailPage() {
         {analyzeSummary && <p style={{ color: '#1E8A4C', fontSize: 13, marginBottom: 16 }}>{analyzeSummary}</p>}
         {analyzeError && <p style={{ color: '#B4650F', background: '#FDF0E4', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16 }}>{analyzeError}</p>}
 
+        {matchNotice && (
+          <p style={{ color: '#B4650F', background: '#FDF0E4', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16 }}>{matchNotice}</p>
+        )}
+
+        <div style={{ border: '1px solid #ECEBF5', background: '#fff', borderRadius: 16, padding: 22, marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: editingPref || deal.investor_preference ? 12 : 4 }}>
+            <h2 style={{ fontSize: 15, margin: 0, color: '#4F3FE0', fontFamily: sora }}>Investor preference</h2>
+            {!editingPref && (
+              <button
+                onClick={() => { setPrefDraft(deal.investor_preference || ''); setEditingPref(true); }}
+                style={{ background: '#fff', color: '#4F3FE0', border: '1px solid #E4E2F2', borderRadius: 8, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+              >
+                {deal.investor_preference ? 'Edit' : '+ Add'}
+              </button>
+            )}
+          </div>
+
+          {editingPref ? (
+            <div>
+              <PreferenceInput
+                value={prefDraft}
+                onChange={setPrefDraft}
+                placeholder={'Type it, or record a voice note. For example: "Deepinder Goyal (Zomato) has already invested in this company — show investors like him, plus investors who backed companies like Mamaearth."'}
+              />
+              <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+                <button
+                  onClick={savePreference}
+                  disabled={savingPref || matching}
+                  style={{ background: '#4F3FE0', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+                >
+                  {savingPref || matching ? 'Saving & matching…' : 'Save & re-run matching'}
+                </button>
+                <button
+                  onClick={() => setEditingPref(false)}
+                  disabled={savingPref}
+                  style={{ background: '#fff', color: '#6B6980', border: '1px solid #E4E2F2', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: sora }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : deal.investor_preference ? (
+            <div>
+              <p style={{ fontSize: 14, color: '#23223A', margin: '0 0 12px', whiteSpace: 'pre-wrap' }}>{deal.investor_preference}</p>
+              {deal.preference_keywords && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 8px', alignItems: 'center' }}>
+                  {(deal.preference_keywords.explicit || []).map((k: string) => (
+                    <span key={'e' + k} style={{ background: '#EDEBFC', color: '#4F3FE0', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
+                  ))}
+                  {(deal.preference_keywords.types || []).map((k: string) => (
+                    <span key={'t' + k} style={{ background: '#FDF0E4', color: '#B4650F', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
+                  ))}
+                  {(deal.preference_keywords.related || []).length > 0 && (
+                    <span style={{ fontSize: 12, color: '#9997AC', marginLeft: 4 }}>AI also looked at:</span>
+                  )}
+                  {(deal.preference_keywords.related || []).map((k: string) => (
+                    <span key={'r' + k} style={{ background: '#F1F0F5', color: '#6B6980', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
+                  ))}
+                </div>
+              )}
+              {!deal.preference_keywords && (
+                <p style={{ fontSize: 12, color: '#9997AC', margin: 0 }}>Applied the next time you run matching.</p>
+              )}
+            </div>
+          ) : (
+            <p style={{ fontSize: 13, color: '#9997AC', margin: 0 }}>
+              Optional — tell the matcher what kind of investors you want (for example &quot;investors like Deepinder Goyal, or who backed Mamaearth&quot;), by typing or a voice note.
+            </p>
+          )}
+        </div>
+
         {deal.extracted_data && (
           <div style={{ border: '1px solid #ECEBF5', background: '#FAF9FE', borderRadius: 16, padding: 22, marginBottom: 20 }}>
             <h2 style={{ fontSize: 15, marginBottom: 10, color: '#4F3FE0', fontFamily: sora }}>AI Company Brief</h2>
@@ -263,7 +375,8 @@ export default function DealDetailPage() {
         {matches.length === 0 && !matching && (
           <p style={{ color: '#9997AC', fontSize: 14 }}>
             No matches yet — click the button above. This checks sector (most important),
-            geography, ticket size, then stage against your investor database.
+            geography, ticket size, then stage against your investor database
+            {deal.investor_preference ? ', and your investor preference' : ''}.
           </p>
         )}
 

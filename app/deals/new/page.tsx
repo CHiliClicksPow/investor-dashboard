@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import NavBar from '@/components/NavBar';
 import LoadingLogo from '@/components/LoadingLogo';
+import PreferenceInput from '@/components/PreferenceInput';
 
 export default function NewDealPage() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function NewDealPage() {
   const [geography, setGeography] = useState('');
   const [fundingAsk, setFundingAsk] = useState('');
   const [notes, setNotes] = useState('');
+  const [investorPreference, setInvestorPreference] = useState('');
   const [deckFile, setDeckFile] = useState<File | null>(null);
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -41,6 +43,7 @@ export default function NewDealPage() {
           geography: geography || null,
           funding_ask: fundingAsk ? parseFloat(fundingAsk) : null,
           info_notes: notes || null,
+          investor_preference: investorPreference.trim() || null,
           status: 'active',
           created_by: userData.user?.id,
         })
@@ -124,6 +127,14 @@ export default function NewDealPage() {
 
           <Field label="Notes">
             <textarea style={{ ...inputStyle, minHeight: 90 }} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </Field>
+
+          <Field label="What kind of investors do you want? (optional)">
+            <PreferenceInput
+              value={investorPreference}
+              onChange={setInvestorPreference}
+              placeholder={'Type it, or record a voice note. For example: "Deepinder Goyal (Zomato) has already invested in this company — show investors like him, plus investors who backed companies like Mamaearth." or "Only angels and family offices who back consumer brands."'}
+            />
           </Field>
 
           <Field label="Pitch deck (PDF and PPTX read automatically)">
