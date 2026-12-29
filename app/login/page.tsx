@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import FounderLoginShell from '@/components/FounderLoginShell';
 
 const ALLOWED_EMAIL = 'investment@pitchourway.com';
 
@@ -16,15 +17,20 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // founder.pitchourway.ca gets the site's blue look; the admin site keeps its own.
+  const [host, setHost] = useState<'pending' | 'founder' | 'admin'>('pending');
   const router = useRouter();
   const supabase = createClient();
 
   // Links like /login?mode=password&email=someone@company.com open straight on the password form.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get('mode') === 'password') setMode('password-signin');
+    const isFounder = window.location.hostname.toLowerCase().startsWith('founder.');
+    setHost(isFounder ? 'founder' : 'admin');
+    if (q.get('mode') === 'password' || isFounder) setMode('password-signin');
     const e = q.get('email');
     if (e) setEmail(e);
+    else if (isFounder) setEmail(''); // do not pre-fill the admin address for founders
   }, []);
 
   async function sendCode(e: React.FormEvent) {
@@ -101,13 +107,11 @@ export default function LoginPage() {
     router.push('/home');
   }
 
-  return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-        <img src="/logo.png" alt="Pitch Our Way" style={{ height: 56, width: 'auto', maxWidth: 200, alignSelf: 'center', marginBottom: 24, objectFit: 'contain' }} />
-        <h1 style={styles.title}>Welcome back</h1>
-        <p style={styles.subtitle}>Sign in to Investor Matching</p>
+  const isFounder = host === 'founder';
+  const styles = isFounder ? founderStyles : adminStyles;
 
+  const body = (
+    <>
         {(mode === 'otp-request' || mode === 'otp-verify') && (
           <form onSubmit={mode === 'otp-request' ? sendCode : verifyCode}>
             <label style={styles.label}>Email</label>
@@ -160,7 +164,7 @@ export default function LoginPage() {
             <button style={styles.button} type="submit" disabled={loading}>
               {loading ? 'Please wait…' : mode === 'password-signin' ? 'Sign in' : 'Create account'}
             </button>
-            {mode === 'password-signin' && (
+            {mode === 'password-signin' && !isFounder && (
               <button type="button" style={{ ...styles.linkButton, marginTop: 10 }} onClick={sendResetEmail} disabled={loading}>
                 Forgot password? Email me the steps
               </button>
@@ -168,7 +172,7 @@ export default function LoginPage() {
           </form>
         )}
 
-        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {!isFounder && <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {mode !== 'otp-request' && mode !== 'otp-verify' ? (
             <button type="button" style={styles.linkButton} onClick={() => { setMode('otp-request'); setError(null); }}>
               ← Sign in with email code instead
@@ -183,17 +187,29 @@ export default function LoginPage() {
               First time here? Set a password (one-time)
             </button>
           )}
-        </div>
+        </div>}
 
         <p style={styles.note}>
-          Access is by invitation only — enforced by the database itself.
+          {isFounder ? 'Access is by invitation only.' : 'Access is by invitation only — enforced by the database itself.'}
         </p>
+    </>
+  );
+
+  if (isFounder) return <FounderLoginShell>{body}</FounderLoginShell>;
+
+  return (
+    <div style={{ ...styles.page, visibility: host === 'pending' ? 'hidden' : 'visible' }}>
+      <div style={styles.card}>
+        <img src="/logo.png" alt="Pitch Our Way" style={{ height: 56, width: 'auto', maxWidth: 200, alignSelf: 'center', marginBottom: 24, objectFit: 'contain' }} />
+        <h1 style={styles.title}>Welcome back</h1>
+        <p style={styles.subtitle}>Sign in to Investor Matching</p>
+        {body}
       </div>
     </div>
   );
 }
 
-const styles: Record<string, React.CSSProperties> = {
+const adminStyles: Record<string, React.CSSProperties> = {
   page: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(120deg, #241454 0%, #4F3FE0 100%)', fontFamily: "'DM Sans', system-ui, sans-serif", padding: 16, boxSizing: 'border-box' },
   card: { width: '100%', maxWidth: 400, background: '#fff', borderRadius: 20, padding: 40, display: 'flex', flexDirection: 'column', boxShadow: '0 30px 70px rgba(20,10,60,0.35)', boxSizing: 'border-box' },
   title: { margin: 0, fontSize: 22, fontWeight: 700, color: '#23223A', fontFamily: "'Sora', sans-serif" },
@@ -205,4 +221,18 @@ const styles: Record<string, React.CSSProperties> = {
   error: { color: '#C0392B', fontSize: 13, marginBottom: 12 },
   info: { color: '#1E8A4C', fontSize: 13, marginBottom: 12 },
   note: { fontSize: 12, color: '#9997AC', marginTop: 20, lineHeight: 1.5 },
+};
+
+const founderStyles: Record<string, React.CSSProperties> = {
+  ...adminStyles,
+  page: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f9fd', fontFamily: "Inter, system-ui, sans-serif", padding: 16, boxSizing: 'border-box' },
+  card: { width: '100%', maxWidth: 420, background: '#fff', borderRadius: 24, padding: 40, display: 'flex', flexDirection: 'column', border: '1px solid #edf1f7', boxShadow: '0 1px 2px rgba(15,35,70,.04), 0 20px 50px rgba(15,35,70,.10)', boxSizing: 'border-box' },
+  title: { margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: '#0b1b33', fontFamily: "Inter, system-ui, sans-serif", textAlign: 'center' },
+  subtitle: { margin: '6px 0 28px', color: '#5b6b82', fontSize: 15, textAlign: 'center' },
+  label: { fontSize: 13, fontWeight: 600, color: '#0b1b33', marginBottom: 8, display: 'block', fontFamily: "Inter, system-ui, sans-serif" },
+  input: { width: '100%', border: '1px solid #dfe6ee', borderRadius: 10, padding: '13px 16px', marginBottom: 20, fontSize: 15, boxSizing: 'border-box', fontFamily: "Inter, system-ui, sans-serif", color: '#0b1b33', background: '#fff' },
+  button: { width: '100%', background: '#1380f0', color: '#fff', border: 'none', borderRadius: 10, padding: '14px', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: "Inter, system-ui, sans-serif" },
+  linkButton: { background: 'none', border: 'none', color: '#1380f0', fontFamily: "Inter, system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, cursor: 'pointer', textAlign: 'left', padding: 0 },
+  info: { color: '#0c8a5b', fontSize: 13, marginBottom: 12 },
+  note: { fontSize: 12, color: '#8a96a8', marginTop: 20, lineHeight: 1.5 },
 };

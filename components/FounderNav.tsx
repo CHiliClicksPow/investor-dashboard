@@ -27,9 +27,9 @@ export default function FounderNav() {
   return (
     <div style={styles.bar}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <img src="/logo.png" alt="Pitch Our Way" style={{ height: 26, width: 'auto' }} />
+        <img src="/logo.png" alt="Pitch Our Way" style={{ height: 40, width: 'auto' }} />
         {isAdmin && (
-          <Link href="/deals" style={{ color: '#4F3FE0', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
+          <Link href="/deals" style={{ color: '#1380f0', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
             ← Back to deals (admin preview)
           </Link>
         )}
@@ -44,20 +44,23 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '18px 32px',
+    padding: '12px 32px',
+    position: 'sticky',
+    top: 0,
+    zIndex: 50,
     background: '#FFFFFF',
-    borderBottom: '1px solid #ECEBF5',
-    fontFamily: "'DM Sans', system-ui, sans-serif",
+    borderBottom: '1px solid #e4ecf5',
+    fontFamily: "Inter, system-ui, sans-serif",
   },
   signOut: {
-    background: '#23223A',
+    background: '#1380f0',
     border: 'none',
     color: '#fff',
     borderRadius: 8,
-    padding: '9px 18px',
-    fontSize: 12.5,
-    fontWeight: 700,
-    fontFamily: "'Sora', system-ui, sans-serif",
+    padding: '11px 20px',
+    fontSize: 14,
+    fontWeight: 600,
+    fontFamily: "Inter, system-ui, sans-serif",
     cursor: 'pointer',
   },
 };
