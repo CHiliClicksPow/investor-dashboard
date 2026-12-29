@@ -209,12 +209,16 @@ export function normalizeLead(raw: any): NormalizedLead | null {
   const lastContact = asIso(raw.timestamp_last_contact);
   const lastReply = asIso(raw.timestamp_last_reply);
 
-  const outOfOffice = interest === 0;
-  const humanInterest = interest !== null && [1, 2, 3, 4, -1, -2, -3].includes(interest);
-  // An out-of-office auto-reply is not a real reply. A lead the team has marked
-  // (interested, meeting booked...) counts as responded even if it was by phone.
-  const replied = (replyCount > 0 && !outOfOffice) || humanInterest;
-  const contacted = !!lastContact || replyCount > 0 || openCount > 0 || leadStatus === 3 || humanInterest;
+  // Instantly keeps ONE interest label per lead email for the whole workspace, so a
+  // lead marked "Interested" in another campaign (another company) shows the same label
+  // here. The label only counts for this campaign when the lead actually replied to
+  // THIS campaign; otherwise it is ignored.
+  const interestHere = replyCount > 0 ? interest : null;
+  const outOfOffice = interestHere === 0;
+  // An out-of-office auto-reply is not a real reply.
+  const replied = replyCount > 0 && !outOfOffice;
+  // "Contacted" = an email of this campaign really went out (never inferred from a label).
+  const contacted = !!lastContact || replyCount > 0 || openCount > 0 || leadStatus === 3;
 
   const name = [asText(raw.first_name), asText(raw.last_name)].filter(Boolean).join(' ');
 
@@ -224,7 +228,7 @@ export function normalizeLead(raw: any): NormalizedLead | null {
     contact_name: name || null,
     company_name: asText(raw.company_name),
     lead_status: leadStatus,
-    interest_status: interest,
+    interest_status: interestHere,
     contacted,
     contacted_at: lastContact ?? (contacted ? lastReply : null),
     replied,
