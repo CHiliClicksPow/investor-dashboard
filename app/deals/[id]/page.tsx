@@ -244,6 +244,12 @@ export default function DealDetailPage() {
               {analyzing ? 'AI is reading…' : 'Analyze with AI'}
             </button>
           )}
+          <button
+            onClick={() => router.push(`/deals/${id}/outreach`)}
+            style={{ background: '#fff', color: '#4F3FE0', border: '1px solid #E4E2F2', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+          >
+            Outreach &amp; founder access
+          </button>
         </div>
 
         {lastMatchedAt && (

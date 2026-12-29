@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
@@ -18,6 +18,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const supabase = createClient();
+
+  // Links like /login?mode=password&email=someone@company.com open straight on the password form.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('mode') === 'password') setMode('password-signin');
+    const e = q.get('email');
+    if (e) setEmail(e);
+  }, []);
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault();
@@ -178,7 +186,7 @@ export default function LoginPage() {
         </div>
 
         <p style={styles.note}>
-          Only {ALLOWED_EMAIL} can sign in here — enforced by the database itself.
+          Access is by invitation only — enforced by the database itself.
         </p>
       </div>
     </div>
