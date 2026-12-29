@@ -31,7 +31,7 @@ export default function DealsPage() {
   return (
     <div>
       <NavBar />
-      <div style={{ maxWidth: 900, margin: '40px auto', fontFamily: "'DM Sans', system-ui, sans-serif", padding: 24 }}>
+      <div style={{ maxWidth: 900, margin: '40px auto', fontFamily: "Inter, system-ui, sans-serif", padding: 24 }}>
         <div style={styles.statCard}>
           <div style={styles.statNumber}>
             {investorCount === null ? '…' : investorCount.toLocaleString()}
@@ -40,15 +40,15 @@ export default function DealsPage() {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <h1 style={{ fontSize: 26, margin: 0, fontFamily: "'Sora', sans-serif", color: '#23223A' }}>Deals</h1>
-          <Link href="/deals/new" style={{ background: '#4F3FE0', color: '#fff', padding: '12px 22px', borderRadius: 10, textDecoration: 'none', fontSize: 14, fontWeight: 700, fontFamily: "'Sora', sans-serif" }}>
+          <h1 style={{ fontSize: 26, margin: 0, fontFamily: "Inter, sans-serif", color: '#0b1b33' }}>Deals</h1>
+          <Link href="/deals/new" style={{ background: '#1380f0', color: '#fff', padding: '12px 22px', borderRadius: 10, textDecoration: 'none', fontSize: 14, fontWeight: 700, fontFamily: "Inter, sans-serif" }}>
             + New Deal
           </Link>
         </div>
 
-        {loading && <p style={{ color: '#6B6980' }}>Loading…</p>}
+        {loading && <p style={{ color: '#5b6b82' }}>Loading…</p>}
         {!loading && deals.length === 0 && (
-          <p style={{ color: '#6B6980' }}>No deals yet — create your first one.</p>
+          <p style={{ color: '#5b6b82' }}>No deals yet — create your first one.</p>
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -59,15 +59,15 @@ export default function DealsPage() {
               style={{
                 display: 'block',
                 background: '#FFFFFF',
-                border: '1px solid #ECEBF5',
+                border: '1px solid #e4ecf5',
                 borderRadius: 16,
                 padding: '22px 26px',
                 textDecoration: 'none',
-                color: '#23223A',
+                color: '#0b1b33',
               }}
             >
-              <div style={{ fontWeight: 700, fontSize: 18, fontFamily: "'Sora', sans-serif" }}>{d.company_name}</div>
-              <div style={{ color: '#6B6980', fontSize: 13, marginTop: 4 }}>
+              <div style={{ fontWeight: 700, fontSize: 18, fontFamily: "Inter, sans-serif" }}>{d.company_name}</div>
+              <div style={{ color: '#5b6b82', fontSize: 13, marginTop: 4 }}>
                 {[d.sector, d.stage, d.geography].filter(Boolean).join(' · ') || 'No details yet'}
                 {d.funding_ask ? ` · Asking $${Number(d.funding_ask).toLocaleString()}` : ''}
               </div>
@@ -82,7 +82,7 @@ export default function DealsPage() {
 
 const styles: Record<string, React.CSSProperties> = {
   statCard: {
-    background: 'linear-gradient(120deg, #241454 0%, #4F3FE0 100%)',
+    background: 'linear-gradient(120deg, #0a2f6b 0%, #1380f0 100%)',
     color: '#fff',
     borderRadius: 18,
     padding: '28px 32px',
@@ -91,6 +91,6 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'baseline',
     gap: 14,
   },
-  statNumber: { fontSize: 40, fontWeight: 700, fontFamily: "'Sora', sans-serif" },
-  statLabel: { fontSize: 15, color: '#D8D3F8' },
+  statNumber: { fontSize: 40, fontWeight: 700, fontFamily: "Inter, sans-serif" },
+  statLabel: { fontSize: 15, color: '#cfe2f9' },
 };

@@ -8,8 +8,8 @@ import NavBar from '@/components/NavBar';
 import LoadingLogo from '@/components/LoadingLogo';
 import { CAMPAIGN_STATUS, fmtDate, fmtDateTime, leadStatus, statusColors } from '@/lib/outreachUi';
 
-const sora = "'Sora', system-ui, sans-serif";
-const dmSans = "'DM Sans', system-ui, sans-serif";
+const sora = "Inter, system-ui, sans-serif";
+const dmSans = "Inter, system-ui, sans-serif";
 
 interface Campaign { id: string; name: string; status: number | null }
 interface Credentials { email: string; password: string | null; newLogin: boolean }
@@ -115,6 +115,12 @@ export default function OutreachPage() {
       await load();
     });
 
+  const toggleEmails = (show: boolean) =>
+    run('emails', async () => {
+      await api('/api/outreach/link', 'PATCH', { dealId: id, showEmails: show });
+      await load();
+    });
+
   const toggleMailbox = (show: boolean) =>
     run('mailbox', async () => {
       await api('/api/outreach/link', 'PATCH', { dealId: id, showMailbox: show });
@@ -188,11 +194,11 @@ export default function OutreachPage() {
     return true;
   });
 
-  const card: React.CSSProperties = { border: '1px solid #ECEBF5', background: '#fff', borderRadius: 16, padding: 22, marginBottom: 20 };
-  const h2: React.CSSProperties = { fontSize: 15, margin: '0 0 12px', color: '#4F3FE0', fontFamily: sora };
-  const btn: React.CSSProperties = { background: '#4F3FE0', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: sora };
-  const btnLight: React.CSSProperties = { background: '#fff', color: '#4F3FE0', border: '1px solid #E4E2F2', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: sora };
-  const input: React.CSSProperties = { border: '1px solid #E4E2F2', borderRadius: 10, padding: '10px 12px', fontSize: 14, fontFamily: dmSans, boxSizing: 'border-box' };
+  const card: React.CSSProperties = { border: '1px solid #e4ecf5', background: '#fff', borderRadius: 16, padding: 22, marginBottom: 20 };
+  const h2: React.CSSProperties = { fontSize: 15, margin: '0 0 12px', color: '#1380f0', fontFamily: sora };
+  const btn: React.CSSProperties = { background: '#1380f0', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: sora };
+  const btnLight: React.CSSProperties = { background: '#fff', color: '#1380f0', border: '1px solid #dfe6ee', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: sora };
+  const input: React.CSSProperties = { border: '1px solid #dfe6ee', borderRadius: 10, padding: '10px 12px', fontSize: 14, fontFamily: dmSans, boxSizing: 'border-box' };
 
   const linked = camps.length > 0;
   const withTotals = camps.filter((c) => c.instantly_leads_count !== null);
@@ -204,19 +210,19 @@ export default function OutreachPage() {
   return (
     <div>
       <NavBar />
-      <div style={{ background: 'linear-gradient(120deg, #241454 0%, #4F3FE0 100%)', padding: '32px 24px 38px', color: '#fff' }}>
+      <div style={{ background: 'linear-gradient(120deg, #0a2f6b 0%, #1380f0 100%)', padding: '32px 24px 38px', color: '#fff' }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <Link href={`/deals/${id}`} style={{ color: '#D8D3F8', fontSize: 13, textDecoration: 'none', fontFamily: dmSans }}>← Back to {deal.company_name}</Link>
+          <Link href={`/deals/${id}`} style={{ color: '#cfe2f9', fontSize: 13, textDecoration: 'none', fontFamily: dmSans }}>← Back to {deal.company_name}</Link>
           <div style={{ fontFamily: sora, fontSize: 30, fontWeight: 700, marginTop: 8 }}>Outreach &amp; founder access</div>
-          <p style={{ color: '#D8D3F8', fontSize: 14, margin: '6px 0 0' }}>
+          <p style={{ color: '#cfe2f9', fontSize: 14, margin: '6px 0 0' }}>
             Give the founder a login with the email that sends the campaign. When they sign in, they confirm their campaign and it links itself.
           </p>
         </div>
       </div>
 
-      <div style={{ maxWidth: 900, margin: '0 auto', fontFamily: dmSans, padding: '28px 24px 60px', color: '#23223A' }}>
+      <div style={{ maxWidth: 900, margin: '0 auto', fontFamily: dmSans, padding: '28px 24px 60px', color: '#0b1b33' }}>
         {notice && (
-          <p style={{ color: notice.kind === 'ok' ? '#1E8A4C' : '#B4650F', background: notice.kind === 'ok' ? '#E6F6EC' : '#FDF0E4', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: notice.kind === 'ok' ? '#0c8a5b' : '#B4650F', background: notice.kind === 'ok' ? '#e6f7ef' : '#FDF0E4', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16 }}>
             {notice.text}
           </p>
         )}
@@ -224,7 +230,7 @@ export default function OutreachPage() {
         {/* 1. Instantly campaign */}
         <div style={card}>
           <h2 style={h2}>1. Instantly campaigns</h2>
-          <p style={{ fontSize: 13.5, color: '#6B6980', margin: '0 0 14px' }}>
+          <p style={{ fontSize: 13.5, color: '#5b6b82', margin: '0 0 14px' }}>
             Normally you do nothing here: when the founder signs in with the sender email of a launched campaign, they confirm it and it links itself.
             You can also add a campaign by hand below.
           </p>
@@ -232,16 +238,16 @@ export default function OutreachPage() {
           {linked && (
             <>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, justifyContent: 'space-between' }}>
-                <div style={{ fontSize: 13, color: '#6B6980' }}>Last updated {fmtDateTime(link?.last_synced_at)}</div>
+                <div style={{ fontSize: 13, color: '#5b6b82' }}>Last updated {fmtDateTime(link?.last_synced_at)}</div>
                 <button style={btn} onClick={syncNow} disabled={busy === 'sync'}>{busy === 'sync' ? 'Updating…' : 'Update now'}</button>
               </div>
 
               <div style={{ marginTop: 12 }}>
                 {camps.map((c) => (
-                  <div key={c.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '12px 0', borderTop: '1px solid #F1F0F8' }}>
+                  <div key={c.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '12px 0', borderTop: '1px solid #edf2f8' }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 15 }}>{c.campaign_name || 'Linked campaign'}</div>
-                      <div style={{ fontSize: 12.5, color: '#6B6980', marginTop: 2 }}>
+                      <div style={{ fontSize: 12.5, color: '#5b6b82', marginTop: 2 }}>
                         {c.archived_at ? 'Deleted in Instantly: history kept · ' : c.campaign_status !== null && CAMPAIGN_STATUS[String(c.campaign_status)] ? `${CAMPAIGN_STATUS[String(c.campaign_status)]} · ` : ''}
                         {(c.sender_emails || []).length ? `sends from ${(c.sender_emails || []).join(', ')} · ` : ''}
                         {c.confirmed_by === 'admin' ? 'linked by you' : `confirmed by ${c.confirmed_by}`} {fmtDate(c.confirmed_at)}
@@ -273,15 +279,15 @@ export default function OutreachPage() {
                   ['Scheduled', scheduled.length],
                   ['Bounced', bounced.length],
                 ].map(([label, value]) => (
-                  <div key={label as string} style={{ background: '#FAFAFD', borderRadius: 12, padding: '12px 14px' }}>
-                    <div style={{ fontSize: 11.5, color: '#6B6980', fontFamily: sora, fontWeight: 600 }}>{(label as string).toUpperCase()}</div>
+                  <div key={label as string} style={{ background: '#f5f9fd', borderRadius: 12, padding: '12px 14px' }}>
+                    <div style={{ fontSize: 11.5, color: '#5b6b82', fontFamily: sora, fontWeight: 600 }}>{(label as string).toUpperCase()}</div>
                     <div style={{ fontFamily: sora, fontSize: 24, fontWeight: 700 }}>{value as number}</div>
                   </div>
                 ))}
               </div>
 
               {withTotals.length > 0 && (
-                <p style={{ fontSize: 12.5, color: mismatch ? '#B4650F' : '#9997AC', marginTop: 12 }}>
+                <p style={{ fontSize: 12.5, color: mismatch ? '#B4650F' : '#8a96a8', marginTop: 12 }}>
                   Instantly itself reports {sumOf('instantly_leads_count')} leads · {sumOf('instantly_contacted_count')} contacted · {sumOf('instantly_reply_count')} replied.
                   {mismatch ? ' Small differences are normal (out-of-office replies and bounced addresses are counted differently). If the gap is big, tell me.' : ' These match the numbers above.'}
                 </p>
@@ -299,6 +305,15 @@ export default function OutreachPage() {
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, fontSize: 14, cursor: 'pointer' }}>
                 <input
                   type="checkbox"
+                  checked={link?.show_investor_emails ?? true}
+                  disabled={busy === 'emails'}
+                  onChange={(e) => toggleEmails(e.target.checked)}
+                />
+                Show each investor's email address to the founder (only shown while names are shown)
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, fontSize: 14, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
                   checked={link?.show_mailbox ?? true}
                   disabled={busy === 'mailbox'}
                   onChange={(e) => toggleMailbox(e.target.checked)}
@@ -308,7 +323,7 @@ export default function OutreachPage() {
             </>
           )}
 
-          <div style={{ marginTop: linked ? 20 : 0, paddingTop: linked ? 16 : 0, borderTop: linked ? '1px solid #F1F0F8' : 'none' }}>
+          <div style={{ marginTop: linked ? 20 : 0, paddingTop: linked ? 16 : 0, borderTop: linked ? '1px solid #edf2f8' : 'none' }}>
             <div style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 8 }}>{linked ? 'Add another campaign by hand' : 'Link a campaign by hand'}</div>
             {campaigns === null ? (
               <button style={btnLight} onClick={loadCampaigns} disabled={busy === 'campaigns'}>
@@ -335,14 +350,14 @@ export default function OutreachPage() {
         {/* 2. Founder access */}
         <div style={card}>
           <h2 style={h2}>2. Founder login</h2>
-          <p style={{ fontSize: 14, color: '#6B6980', margin: '0 0 14px' }}>
+          <p style={{ fontSize: 14, color: '#5b6b82', margin: '0 0 14px' }}>
             The login email must be the email that sends the campaign in Instantly: that is how we find their campaign. They only ever see this deal.
           </p>
 
           {founders.length > 0 && (
             <div style={{ marginBottom: 16 }}>
               {founders.map((f) => (
-                <div key={f.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid #F1F0F8' }}>
+                <div key={f.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid #edf2f8' }}>
                   <span style={{ fontWeight: 600, fontSize: 14 }}>{f.email}</span>
                   <span style={{ display: 'flex', gap: 8 }}>
                     <button style={{ ...btnLight, padding: '6px 12px', fontSize: 12 }} onClick={() => resetFounder(f.email)} disabled={busy === 'reset-' + f.email}>New password</button>
@@ -373,18 +388,18 @@ export default function OutreachPage() {
               {busy === 'founder' ? 'Creating…' : 'Give access'}
             </button>
           </div>
-          <p style={{ fontSize: 12, color: '#9997AC', margin: '10px 0 0' }}>
+          <p style={{ fontSize: 12, color: '#8a96a8', margin: '10px 0 0' }}>
             Any password works. If you use the founder's email password, remember that whoever sees the message below could also open their inbox.
           </p>
 
           {creds && (
-            <div style={{ marginTop: 18, background: '#F7F6FE', border: '1px solid #E4E2F2', borderRadius: 12, padding: 16 }}>
+            <div style={{ marginTop: 18, background: '#F7F6FE', border: '1px solid #dfe6ee', borderRadius: 12, padding: 16 }}>
               {creds.password ? (
                 <>
                   <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}>
                     {creds.newLogin ? 'Login created.' : 'New password set.'} Copy it now: the password is shown only this once.
                   </div>
-                  <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, margin: '0 0 12px', background: '#fff', borderRadius: 8, padding: 12, border: '1px solid #ECEBF5' }}>{loginMessage}</pre>
+                  <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, margin: '0 0 12px', background: '#fff', borderRadius: 8, padding: 12, border: '1px solid #e4ecf5' }}>{loginMessage}</pre>
                   <button style={btn} onClick={copyMessage}>{copied ? 'Copied ✓' : 'Copy message'}</button>
                 </>
               ) : (
@@ -398,7 +413,7 @@ export default function OutreachPage() {
 
           {founders.length > 0 && (
             <p style={{ margin: '16px 0 0' }}>
-              <Link href={`/founder/${id}`} style={{ color: '#4F3FE0', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
+              <Link href={`/founder/${id}`} style={{ color: '#1380f0', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
                 Preview what the founder sees →
               </Link>
             </p>
@@ -419,12 +434,12 @@ export default function OutreachPage() {
               </select>
             </div>
             {leads.length === 0 ? (
-              <p style={{ fontSize: 14, color: '#6B6980' }}>No leads yet. Add investors to the campaign in Instantly, then press "Update now".</p>
+              <p style={{ fontSize: 14, color: '#5b6b82' }}>No leads yet. Add investors to the campaign in Instantly, then press "Update now".</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 640 }}>
                   <thead>
-                    <tr style={{ textAlign: 'left', color: '#6B6980', fontSize: 11.5, fontFamily: sora }}>
+                    <tr style={{ textAlign: 'left', color: '#5b6b82', fontSize: 11.5, fontFamily: sora }}>
                       <th style={th}>INVESTOR</th>
                       <th style={th}>EMAIL</th>
                       <th style={th}>LAST EMAILED</th>
@@ -437,10 +452,10 @@ export default function OutreachPage() {
                       const status = leadStatus(l);
                       const c = statusColors(status);
                       return (
-                        <tr key={l.id} style={{ borderTop: '1px solid #F1F0F8' }}>
+                        <tr key={l.id} style={{ borderTop: '1px solid #edf2f8' }}>
                           <td style={{ ...td, fontWeight: 600 }}>{l.investor_name || l.company_name || l.contact_name || '—'}</td>
-                          <td style={{ ...td, color: '#6B6980' }}>{l.email}</td>
-                          <td style={{ ...td, color: '#6B6980', whiteSpace: 'nowrap' }}>{fmtDate(l.contacted_at)}</td>
+                          <td style={{ ...td, color: '#5b6b82' }}>{l.email}</td>
+                          <td style={{ ...td, color: '#5b6b82', whiteSpace: 'nowrap' }}>{fmtDate(l.contacted_at)}</td>
                           <td style={td}>
                             <span style={{ background: c.bg, color: c.fg, padding: '3px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{status}</span>
                           </td>

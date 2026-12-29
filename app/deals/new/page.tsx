@@ -90,15 +90,15 @@ export default function NewDealPage() {
   return (
     <div>
       <NavBar />
-      <div style={{ maxWidth: 720, margin: '48px auto', fontFamily: "'DM Sans', system-ui, sans-serif", padding: 24 }}>
-        <h1 style={{ fontSize: 26, marginBottom: 6, fontFamily: "'Sora', sans-serif", color: '#23223A' }}>New Deal</h1>
-        <p style={{ color: '#6B6980', fontSize: 14, marginBottom: 28 }}>
+      <div style={{ maxWidth: 720, margin: '48px auto', fontFamily: "Inter, system-ui, sans-serif", padding: 24 }}>
+        <h1 style={{ fontSize: 26, marginBottom: 6, fontFamily: "Inter, sans-serif", color: '#0b1b33' }}>New Deal</h1>
+        <p style={{ color: '#5b6b82', fontSize: 14, marginBottom: 28 }}>
           Fill in what you know. If you attach a pitch deck (PDF) or financial model
           (Excel), AI reads it automatically and writes a brief — sector, stage, traction,
           funding ask — right on the deal page, filling in anything you left blank.
         </p>
 
-        <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #ECEBF5', borderRadius: 16, padding: 32, display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #e4ecf5', borderRadius: 16, padding: 32, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <Field label="Company name" required>
             <input style={inputStyle} value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
           </Field>
@@ -165,7 +165,7 @@ export default function NewDealPage() {
 function Field({ label, required, children, style }: any) {
   return (
     <div style={style}>
-      <label style={{ fontSize: 12, fontWeight: 600, color: '#6B6980', display: 'block', marginBottom: 8, fontFamily: "'Sora', sans-serif", letterSpacing: '0.02em' }}>
+      <label style={{ fontSize: 12, fontWeight: 600, color: '#5b6b82', display: 'block', marginBottom: 8, fontFamily: "Inter, sans-serif", letterSpacing: '0.02em' }}>
         {label}{required && ' *'}
       </label>
       {children}
@@ -174,25 +174,25 @@ function Field({ label, required, children, style }: any) {
 }
 
 const dropZoneStyle: React.CSSProperties = {
-  border: '2px dashed #D9D5F5',
-  background: '#FAF9FE',
+  border: '2px dashed #cfe2f9',
+  background: '#f5f9fd',
   borderRadius: 12,
   padding: '16px 18px',
 };
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  border: '1px solid #E4E2F2',
+  border: '1px solid #dfe6ee',
   borderRadius: 10,
   padding: '12px 16px',
   fontSize: 14,
   boxSizing: 'border-box',
-  fontFamily: "'DM Sans', sans-serif",
-  color: '#23223A',
+  fontFamily: "Inter, sans-serif",
+  color: '#0b1b33',
 };
 
 const buttonStyle: React.CSSProperties = {
-  background: '#4F3FE0',
+  background: '#1380f0',
   color: '#fff',
   border: 'none',
   borderRadius: 10,
@@ -200,5 +200,5 @@ const buttonStyle: React.CSSProperties = {
   fontSize: 14,
   fontWeight: 700,
   cursor: 'pointer',
-  fontFamily: "'Sora', sans-serif",
+  fontFamily: "Inter, sans-serif",
 };

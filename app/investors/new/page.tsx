@@ -68,14 +68,14 @@ export default function NewInvestorPage() {
   return (
     <div>
       <NavBar />
-      <div style={{ maxWidth: 640, margin: '48px auto', fontFamily: "'DM Sans', system-ui, sans-serif", padding: 24 }}>
-        <h1 style={{ fontSize: 26, marginBottom: 6, fontFamily: "'Sora', sans-serif", color: '#23223A' }}>Add Investor</h1>
-        <p style={{ color: '#6B6980', fontSize: 14, marginBottom: 28 }}>
+      <div style={{ maxWidth: 640, margin: '48px auto', fontFamily: "Inter, system-ui, sans-serif", padding: 24 }}>
+        <h1 style={{ fontSize: 26, marginBottom: 6, fontFamily: "Inter, sans-serif", color: '#0b1b33' }}>Add Investor</h1>
+        <p style={{ color: '#5b6b82', fontSize: 14, marginBottom: 28 }}>
           Add one investor directly to the database. Only the investor name is required —
           fill in whatever else you know.
         </p>
 
-        <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #ECEBF5', borderRadius: 16, padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #e4ecf5', borderRadius: 16, padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }}>
           <Field label="Investor / Fund name" required>
             <input style={inputStyle} value={investorName} onChange={(e) => setInvestorName(e.target.value)} required />
           </Field>
@@ -138,7 +138,7 @@ export default function NewInvestorPage() {
           </Field>
 
           {error && <p style={{ color: '#C0392B', fontSize: 13 }}>{error}</p>}
-          {success && <p style={{ color: '#1E8A4C', fontSize: 13 }}>Investor added — redirecting…</p>}
+          {success && <p style={{ color: '#0c8a5b', fontSize: 13 }}>Investor added — redirecting…</p>}
 
           <button type="submit" disabled={saving} style={buttonStyle}>
             {saving ? 'Saving…' : 'Add Investor'}
@@ -152,7 +152,7 @@ export default function NewInvestorPage() {
 function Field({ label, required, children }: any) {
   return (
     <div style={{ flex: '1 1 200px' }}>
-      <label style={{ fontSize: 12, fontWeight: 600, color: '#6B6980', display: 'block', marginBottom: 8, fontFamily: "'Sora', sans-serif", letterSpacing: '0.02em' }}>
+      <label style={{ fontSize: 12, fontWeight: 600, color: '#5b6b82', display: 'block', marginBottom: 8, fontFamily: "Inter, sans-serif", letterSpacing: '0.02em' }}>
         {label}{required && ' *'}
       </label>
       {children}
@@ -165,11 +165,11 @@ function Row({ children }: { children: React.ReactNode }) {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', border: '1px solid #E4E2F2', borderRadius: 10, padding: '12px 16px',
-  fontSize: 14, boxSizing: 'border-box', fontFamily: "'DM Sans', sans-serif", color: '#23223A',
+  width: '100%', border: '1px solid #dfe6ee', borderRadius: 10, padding: '12px 16px',
+  fontSize: 14, boxSizing: 'border-box', fontFamily: "Inter, sans-serif", color: '#0b1b33',
 };
 
 const buttonStyle: React.CSSProperties = {
-  background: '#4F3FE0', color: '#fff', border: 'none', borderRadius: 10,
-  padding: '14px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: "'Sora', sans-serif",
+  background: '#1380f0', color: '#fff', border: 'none', borderRadius: 10,
+  padding: '14px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: "Inter, sans-serif",
 };

@@ -27,9 +27,9 @@ export function leadStatus(l: LeadLike): string {
   return 'Awaiting reply';
 }
 
-const GREEN = { bg: '#E6F6EC', fg: '#1E8A4C' };
-const PURPLE = { bg: '#EDEBFC', fg: '#4F3FE0' };
-const GREY = { bg: '#F1F0F5', fg: '#6B6980' };
+const GREEN = { bg: '#e6f7ef', fg: '#0c8a5b' };
+const PURPLE = { bg: '#eaf2fb', fg: '#1380f0' };
+const GREY = { bg: '#eef2f7', fg: '#5b6b82' };
 const AMBER = { bg: '#FDF0E4', fg: '#B4650F' };
 const RED = { bg: '#FBE9E7', fg: '#C0392B' };
 

@@ -170,9 +170,9 @@ export default function DealDetailPage() {
   }));
 
   const badgeColor: Record<string, { bg: string; fg: string }> = {
-    'Strong Match': { bg: '#EDEBFC', fg: '#4F3FE0' },
+    'Strong Match': { bg: '#eaf2fb', fg: '#1380f0' },
     'Good Match': { bg: '#FDF0E4', fg: '#B4650F' },
-    'Possible Match': { bg: '#F1F0F5', fg: '#6B6980' },
+    'Possible Match': { bg: '#eef2f7', fg: '#5b6b82' },
   };
 
   const typeCounts = matches.reduce((acc: Record<string, number>, m) => {
@@ -181,20 +181,20 @@ export default function DealDetailPage() {
     return acc;
   }, {});
 
-  const sora = "'Sora', system-ui, sans-serif";
-  const dmSans = "'DM Sans', system-ui, sans-serif";
+  const sora = "Inter, system-ui, sans-serif";
+  const dmSans = "Inter, system-ui, sans-serif";
 
   return (
     <div>
       <NavBar />
 
       {/* Gradient hero */}
-      <div style={{ background: 'linear-gradient(120deg, #241454 0%, #4F3FE0 100%)', padding: '40px 24px 48px', color: '#fff' }}>
+      <div style={{ background: 'linear-gradient(120deg, #0a2f6b 0%, #1380f0 100%)', padding: '40px 24px 48px', color: '#fff' }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div style={{ fontFamily: sora, fontSize: 36, fontWeight: 700 }}>{deal.company_name}</div>
-              {deal.one_liner && <p style={{ color: '#D8D3F8', fontSize: 15, marginTop: 8, maxWidth: 520 }}>{deal.one_liner}</p>}
+              {deal.one_liner && <p style={{ color: '#cfe2f9', fontSize: 15, marginTop: 8, maxWidth: 520 }}>{deal.one_liner}</p>}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
                 {[deal.sector, deal.stage, deal.geography].filter(Boolean).map((t, i) => (
                   <span key={i} style={{ background: 'rgba(255,255,255,0.14)', padding: '7px 14px', borderRadius: 20, fontSize: 13, fontWeight: 600 }}>{t}</span>
@@ -217,20 +217,20 @@ export default function DealDetailPage() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 900, margin: '0 auto', fontFamily: dmSans, padding: '32px 24px', color: '#23223A' }}>
+      <div style={{ maxWidth: 900, margin: '0 auto', fontFamily: dmSans, padding: '32px 24px', color: '#0b1b33' }}>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
           <button
             onClick={runMatching}
             disabled={matching}
-            style={{ background: '#4F3FE0', color: '#fff', border: 'none', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+            style={{ background: '#1380f0', color: '#fff', border: 'none', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
           >
             {matching ? 'Matching…' : matches.length ? 'Re-run matching' : 'Find matching investors'}
           </button>
           {matches.length > 0 && (
             <button
               onClick={downloadCsv}
-              style={{ background: '#fff', color: '#4F3FE0', border: '1px solid #E4E2F2', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+              style={{ background: '#fff', color: '#1380f0', border: '1px solid #dfe6ee', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
             >
               Download {matches.length} matches (CSV)
             </button>
@@ -239,40 +239,40 @@ export default function DealDetailPage() {
             <button
               onClick={analyzeWithAI}
               disabled={analyzing}
-              style={{ background: '#23223A', color: '#fff', border: 'none', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+              style={{ background: '#0b1b33', color: '#fff', border: 'none', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
             >
               {analyzing ? 'AI is reading…' : 'Analyze with AI'}
             </button>
           )}
           <button
             onClick={() => router.push(`/deals/${id}/outreach`)}
-            style={{ background: '#fff', color: '#4F3FE0', border: '1px solid #E4E2F2', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+            style={{ background: '#fff', color: '#1380f0', border: '1px solid #dfe6ee', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
           >
             Outreach &amp; founder access
           </button>
         </div>
 
         {lastMatchedAt && (
-          <p style={{ fontSize: 12, color: '#9997AC', marginBottom: 20 }}>
+          <p style={{ fontSize: 12, color: '#8a96a8', marginBottom: 20 }}>
             Matches last updated {lastMatchedAt.toLocaleTimeString()}
           </p>
         )}
 
         {analyzing && <LoadingLogo label="Reading pitch deck & financial model…" />}
-        {analyzeSummary && <p style={{ color: '#1E8A4C', fontSize: 13, marginBottom: 16 }}>{analyzeSummary}</p>}
+        {analyzeSummary && <p style={{ color: '#0c8a5b', fontSize: 13, marginBottom: 16 }}>{analyzeSummary}</p>}
         {analyzeError && <p style={{ color: '#B4650F', background: '#FDF0E4', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16 }}>{analyzeError}</p>}
 
         {matchNotice && (
           <p style={{ color: '#B4650F', background: '#FDF0E4', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16 }}>{matchNotice}</p>
         )}
 
-        <div style={{ border: '1px solid #ECEBF5', background: '#fff', borderRadius: 16, padding: 22, marginBottom: 20 }}>
+        <div style={{ border: '1px solid #e4ecf5', background: '#fff', borderRadius: 16, padding: 22, marginBottom: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: editingPref || deal.investor_preference ? 12 : 4 }}>
-            <h2 style={{ fontSize: 15, margin: 0, color: '#4F3FE0', fontFamily: sora }}>Investor preference</h2>
+            <h2 style={{ fontSize: 15, margin: 0, color: '#1380f0', fontFamily: sora }}>Investor preference</h2>
             {!editingPref && (
               <button
                 onClick={() => { setPrefDraft(deal.investor_preference || ''); setEditingPref(true); }}
-                style={{ background: '#fff', color: '#4F3FE0', border: '1px solid #E4E2F2', borderRadius: 8, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+                style={{ background: '#fff', color: '#1380f0', border: '1px solid #dfe6ee', borderRadius: 8, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
               >
                 {deal.investor_preference ? 'Edit' : '+ Add'}
               </button>
@@ -290,14 +290,14 @@ export default function DealDetailPage() {
                 <button
                   onClick={savePreference}
                   disabled={savingPref || matching}
-                  style={{ background: '#4F3FE0', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
+                  style={{ background: '#1380f0', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: sora }}
                 >
                   {savingPref || matching ? 'Saving & matching…' : 'Save & re-run matching'}
                 </button>
                 <button
                   onClick={() => setEditingPref(false)}
                   disabled={savingPref}
-                  style={{ background: '#fff', color: '#6B6980', border: '1px solid #E4E2F2', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: sora }}
+                  style={{ background: '#fff', color: '#5b6b82', border: '1px solid #dfe6ee', borderRadius: 10, padding: '10px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: sora }}
                 >
                   Cancel
                 </button>
@@ -305,41 +305,41 @@ export default function DealDetailPage() {
             </div>
           ) : deal.investor_preference ? (
             <div>
-              <p style={{ fontSize: 14, color: '#23223A', margin: '0 0 12px', whiteSpace: 'pre-wrap' }}>{deal.investor_preference}</p>
+              <p style={{ fontSize: 14, color: '#0b1b33', margin: '0 0 12px', whiteSpace: 'pre-wrap' }}>{deal.investor_preference}</p>
               {deal.preference_keywords && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 8px', alignItems: 'center' }}>
                   {(deal.preference_keywords.explicit || []).map((k: string) => (
-                    <span key={'e' + k} style={{ background: '#EDEBFC', color: '#4F3FE0', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
+                    <span key={'e' + k} style={{ background: '#eaf2fb', color: '#1380f0', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
                   ))}
                   {(deal.preference_keywords.types || []).map((k: string) => (
                     <span key={'t' + k} style={{ background: '#FDF0E4', color: '#B4650F', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
                   ))}
                   {(deal.preference_keywords.related || []).length > 0 && (
-                    <span style={{ fontSize: 12, color: '#9997AC', marginLeft: 4 }}>AI also looked at:</span>
+                    <span style={{ fontSize: 12, color: '#8a96a8', marginLeft: 4 }}>AI also looked at:</span>
                   )}
                   {(deal.preference_keywords.related || []).map((k: string) => (
-                    <span key={'r' + k} style={{ background: '#F1F0F5', color: '#6B6980', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
+                    <span key={'r' + k} style={{ background: '#eef2f7', color: '#5b6b82', padding: '4px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>{k}</span>
                   ))}
                 </div>
               )}
               {!deal.preference_keywords && (
-                <p style={{ fontSize: 12, color: '#9997AC', margin: 0 }}>Applied the next time you run matching.</p>
+                <p style={{ fontSize: 12, color: '#8a96a8', margin: 0 }}>Applied the next time you run matching.</p>
               )}
             </div>
           ) : (
-            <p style={{ fontSize: 13, color: '#9997AC', margin: 0 }}>
+            <p style={{ fontSize: 13, color: '#8a96a8', margin: 0 }}>
               Optional — tell the matcher what kind of investors you want (for example &quot;investors like Deepinder Goyal, or who backed Mamaearth&quot;), by typing or a voice note.
             </p>
           )}
         </div>
 
         {deal.extracted_data && (
-          <div style={{ border: '1px solid #ECEBF5', background: '#FAF9FE', borderRadius: 16, padding: 22, marginBottom: 20 }}>
-            <h2 style={{ fontSize: 15, marginBottom: 10, color: '#4F3FE0', fontFamily: sora }}>AI Company Brief</h2>
+          <div style={{ border: '1px solid #e4ecf5', background: '#f5f9fd', borderRadius: 16, padding: 22, marginBottom: 20 }}>
+            <h2 style={{ fontSize: 15, marginBottom: 10, color: '#1380f0', fontFamily: sora }}>AI Company Brief</h2>
             {deal.extracted_data.one_liner && (
-              <p style={{ fontSize: 14, color: '#23223A', marginBottom: 10 }}>{deal.extracted_data.one_liner}</p>
+              <p style={{ fontSize: 14, color: '#0b1b33', marginBottom: 10 }}>{deal.extracted_data.one_liner}</p>
             )}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 13, color: '#4B4860', marginBottom: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 13, color: '#25364f', marginBottom: 10 }}>
               {deal.extracted_data.sector && <span><strong>Sector:</strong> {deal.extracted_data.sector}</span>}
               {deal.extracted_data.stage && <span><strong>Stage:</strong> {deal.extracted_data.stage}</span>}
               {deal.extracted_data.geography && <span><strong>Geography:</strong> {deal.extracted_data.geography}</span>}
@@ -349,8 +349,8 @@ export default function DealDetailPage() {
             </div>
             {Array.isArray(deal.extracted_data.key_highlights) && deal.extracted_data.key_highlights.length > 0 && (
               <div style={{ marginBottom: 10 }}>
-                <strong style={{ fontSize: 13, color: '#4F3FE0', fontFamily: sora }}>Traction / highlights:</strong>
-                <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13, color: '#4B4860' }}>
+                <strong style={{ fontSize: 13, color: '#1380f0', fontFamily: sora }}>Traction / highlights:</strong>
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13, color: '#25364f' }}>
                   {deal.extracted_data.key_highlights.map((h: string, i: number) => (
                     <li key={i} style={{ marginBottom: 3 }}>{h}</li>
                   ))}
@@ -358,7 +358,7 @@ export default function DealDetailPage() {
               </div>
             )}
             {deal.extracted_data.thesis_summary && (
-              <p style={{ fontSize: 13, color: '#6B6980', fontStyle: 'italic', marginTop: 8 }}>
+              <p style={{ fontSize: 13, color: '#5b6b82', fontStyle: 'italic', marginTop: 8 }}>
                 {deal.extracted_data.thesis_summary}
               </p>
             )}
@@ -367,10 +367,10 @@ export default function DealDetailPage() {
 
         {matches.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 12px', marginBottom: 28, alignItems: 'center' }}>
-            <strong style={{ color: '#23223A', fontSize: 13, fontFamily: sora, marginRight: 4 }}>By type:</strong>
+            <strong style={{ color: '#0b1b33', fontSize: 13, fontFamily: sora, marginRight: 4 }}>By type:</strong>
             {['VC', 'Angels', 'HNI', 'Others'].map((k) =>
               typeCounts[k] ? (
-                <span key={k} style={{ background: '#F1F0F5', color: '#4B4860', padding: '5px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>
+                <span key={k} style={{ background: '#eef2f7', color: '#25364f', padding: '5px 12px', borderRadius: 14, fontSize: 12, fontWeight: 600 }}>
                   {k}: {typeCounts[k]}
                 </span>
               ) : null
@@ -379,7 +379,7 @@ export default function DealDetailPage() {
         )}
 
         {matches.length === 0 && !matching && (
-          <p style={{ color: '#9997AC', fontSize: 14 }}>
+          <p style={{ color: '#8a96a8', fontSize: 14 }}>
             No matches yet — click the button above. This checks sector (most important),
             geography, ticket size, then stage against your investor database
             {deal.investor_preference ? ', and your investor preference' : ''}.
@@ -394,15 +394,15 @@ export default function DealDetailPage() {
               const isAll = cat === 'All';
               const count = isAll ? matches.length : groups.find((g) => g.cat === cat)?.items.length || 0;
               const active = isAll ? selectedCategory === null : selectedCategory === cat;
-              const colors = isAll ? { bg: '#23223A', fg: '#fff' } : badgeColor[cat];
+              const colors = isAll ? { bg: '#0b1b33', fg: '#fff' } : badgeColor[cat];
               return (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(isAll ? null : cat)}
                   style={{
                     background: active ? colors.bg : '#fff',
-                    color: active ? colors.fg : '#6B6980',
-                    border: active ? 'none' : '1px solid #E4E2F2',
+                    color: active ? colors.fg : '#5b6b82',
+                    border: active ? 'none' : '1px solid #dfe6ee',
                     padding: '9px 18px',
                     borderRadius: 20,
                     fontSize: 13,
@@ -425,15 +425,15 @@ export default function DealDetailPage() {
                 <span style={{ background: badgeColor[cat].bg, color: badgeColor[cat].fg, padding: '6px 16px', borderRadius: 20, fontSize: 13, fontWeight: 700, fontFamily: sora }}>
                   {cat}
                 </span>
-                <span style={{ color: '#9997AC', fontSize: 13 }}>{items.length}</span>
+                <span style={{ color: '#8a96a8', fontSize: 13 }}>{items.length}</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 {items.map((m) => (
-                  <div key={m.id} style={{ background: '#fff', border: '1px solid #ECEBF5', borderRadius: 16, padding: 20 }}>
+                  <div key={m.id} style={{ background: '#fff', border: '1px solid #e4ecf5', borderRadius: 16, padding: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                        <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#EDEBFC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4F3FE0" strokeWidth="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                        <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#eaf2fb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1380f0" strokeWidth="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
                         </div>
                         <div style={{ fontWeight: 700, fontSize: 15, fontFamily: sora }}>{m.investors.investor_name}</div>
                       </div>
@@ -443,19 +443,19 @@ export default function DealDetailPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           title="View LinkedIn profile"
-                          style={{ width: 30, height: 30, borderRadius: 8, background: '#EDEBFC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                          style={{ width: 30, height: 30, borderRadius: 8, background: '#eaf2fb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
                         >
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="#4F3FE0"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="#1380f0"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
                         </a>
                       )}
                     </div>
-                    <div style={{ fontSize: 12, color: '#6B6980', marginBottom: 8 }}>
+                    <div style={{ fontSize: 12, color: '#5b6b82', marginBottom: 8 }}>
                       {[m.investors.type, m.investors.country].filter(Boolean).join(' · ')}
                       {m.investors.email ? ` · ${m.investors.email}` : ''}
                     </div>
-                    <div style={{ fontSize: 12, color: '#4F3FE0', marginBottom: 8, fontWeight: 600 }}>{m.rationale}</div>
+                    <div style={{ fontSize: 12, color: '#1380f0', marginBottom: 8, fontWeight: 600 }}>{m.rationale}</div>
                     {m.investors.description && (
-                      <div style={{ fontSize: 12, color: '#6B6980', lineHeight: 1.5 }}>
+                      <div style={{ fontSize: 12, color: '#5b6b82', lineHeight: 1.5 }}>
                         {m.investors.description.slice(0, 220)}
                         {m.investors.description.length > 220 ? '…' : ''}
                       </div>

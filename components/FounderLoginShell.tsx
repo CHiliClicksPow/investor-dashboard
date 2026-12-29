@@ -13,10 +13,10 @@ const MORE_IPOS = ['Supreet Chemicals', 'Eventions', 'Gantu'];
 
 const FEATURES = ['Live outreach tracking', 'Every investor reply in one place', 'Updates itself automatically'];
 
-export default function FounderLoginShell({ children }: { children: React.ReactNode }) {
+export default function FounderLoginShell({ children, title = 'Sign in to track your raise', sub = 'Use the email your outreach campaign sends from.' }: { children: React.ReactNode; title?: string; sub?: string }) {
   return (
     <div className="fl-page">
-      <style>{css}</style>
+      <style dangerouslySetInnerHTML={{ __html: css }} />
 
       <aside className="fl-left">
         <div className="fl-blob fl-b1" />
@@ -67,10 +67,10 @@ export default function FounderLoginShell({ children }: { children: React.ReactN
 
       <main className="fl-right">
         <div className="fl-form">
-          <img src="/icon-192.png" alt="Pitch Our Way" className="fl-mark" />
+          <img src="/pow-mark.png" alt="Pitch Our Way" className="fl-mark" />
           <div className="fl-welcome">Welcome to <b>Pitch Our Way</b></div>
-          <h1 className="fl-h1">Sign in to track your raise</h1>
-          <p className="fl-sub">Use the email your outreach campaign sends from.</p>
+          <h1 className="fl-h1">{title}</h1>
+          <p className="fl-sub">{sub}</p>
           {children}
         </div>
       </main>

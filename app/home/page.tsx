@@ -21,26 +21,26 @@ export default function HomePage() {
   return (
     <div>
       <NavBar />
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '64px 24px 40px', fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '64px 24px 40px', fontFamily: "Inter, system-ui, sans-serif" }}>
         <img src="/logo.png" alt="Pitch Our Way" style={{ height: 64, width: 'auto', marginBottom: 40 }} />
 
         <div style={{
-          fontSize: 76, fontWeight: 700, lineHeight: 1, fontFamily: "'Sora', sans-serif",
-          background: 'linear-gradient(120deg, #241454 0%, #4F3FE0 100%)',
+          fontSize: 76, fontWeight: 700, lineHeight: 1, fontFamily: "Inter, sans-serif",
+          background: 'linear-gradient(120deg, #0a2f6b 0%, #1380f0 100%)',
           WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
         }}>
           {investorCount === null ? '…' : investorCount.toLocaleString()}
         </div>
-        <div style={{ fontSize: 18, color: '#6B6980', marginTop: 12, marginBottom: 32 }}>
+        <div style={{ fontSize: 18, color: '#5b6b82', marginTop: 12, marginBottom: 32 }}>
           Investors onboarded
         </div>
 
         <button
           onClick={() => router.push('/deals')}
           style={{
-            background: '#4F3FE0', color: '#fff', border: 'none', borderRadius: 12,
+            background: '#1380f0', color: '#fff', border: 'none', borderRadius: 12,
             padding: '16px 40px', fontSize: 15, fontWeight: 700, cursor: 'pointer',
-            fontFamily: "'Sora', sans-serif",
+            fontFamily: "Inter, sans-serif",
           }}
         >
           Get Started

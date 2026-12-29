@@ -18,7 +18,7 @@ export default function PortfolioMarquee({ heading = true }: { heading?: boolean
   return (
     <div style={{ padding: '32px 0', overflow: 'hidden' }}>
       {heading && (
-        <h2 style={{ textAlign: 'center', fontSize: 20, fontWeight: 700, color: '#23223A', marginBottom: 28, fontFamily: "'Sora', system-ui, sans-serif" }}>
+        <h2 style={{ textAlign: 'center', fontSize: 20, fontWeight: 700, color: '#0b1b33', marginBottom: 28, fontFamily: "Inter, system-ui, sans-serif" }}>
           Latest funding rounds and success of our portfolio companies
         </h2>
       )}

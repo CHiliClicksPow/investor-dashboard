@@ -116,13 +116,13 @@ export default function PreferenceInput({
         placeholder={placeholder}
         style={{
           width: '100%',
-          border: '1px solid #E4E2F2',
+          border: '1px solid #dfe6ee',
           borderRadius: 10,
           padding: '12px 16px',
           fontSize: 14,
           boxSizing: 'border-box',
-          fontFamily: "'DM Sans', sans-serif",
-          color: '#23223A',
+          fontFamily: "Inter, sans-serif",
+          color: '#0b1b33',
           minHeight,
           resize: 'vertical',
         }}
@@ -130,7 +130,7 @@ export default function PreferenceInput({
 
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginTop: 10 }}>
         {state === 'idle' && (
-          <button type="button" onClick={startRecording} style={pillButton('#4F3FE0', '#EDEBFC')}>
+          <button type="button" onClick={startRecording} style={pillButton('#1380f0', '#eaf2fb')}>
             <MicIcon /> Record voice note
           </button>
         )}
@@ -141,9 +141,9 @@ export default function PreferenceInput({
           </button>
         )}
         {state === 'converting' && (
-          <span style={{ fontSize: 13, color: '#6B6980' }}>Converting your voice note to text…</span>
+          <span style={{ fontSize: 13, color: '#5b6b82' }}>Converting your voice note to text…</span>
         )}
-        <span style={{ fontSize: 12, color: '#9997AC' }}>
+        <span style={{ fontSize: 12, color: '#8a96a8' }}>
           Hindi, English or Hinglish — the text appears above and you can edit it. Max {MAX_SECONDS} sec.
         </span>
       </div>
@@ -166,7 +166,7 @@ function pillButton(color: string, background: string): React.CSSProperties {
     fontSize: 13,
     fontWeight: 700,
     cursor: 'pointer',
-    fontFamily: "'Sora', sans-serif",
+    fontFamily: "Inter, sans-serif",
   };
 }
 

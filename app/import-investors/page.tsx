@@ -90,12 +90,12 @@ export default function ImportInvestorsPage() {
   return (
     <div>
       <NavBar />
-      <div style={{ maxWidth: 640, margin: '0 auto', fontFamily: "'DM Sans', system-ui, sans-serif", padding: '72px 24px', textAlign: 'center' }}>
-      <div style={{ width: 56, height: 56, borderRadius: 16, background: '#EDEBFC', margin: '0 auto 20px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4F3FE0" strokeWidth="2"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>
+      <div style={{ maxWidth: 640, margin: '0 auto', fontFamily: "Inter, system-ui, sans-serif", padding: '72px 24px', textAlign: 'center' }}>
+      <div style={{ width: 56, height: 56, borderRadius: 16, background: '#eaf2fb', margin: '0 auto 20px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1380f0" strokeWidth="2"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>
       </div>
-      <h1 style={{ fontSize: 26, marginBottom: 8, fontFamily: "'Sora', sans-serif", color: '#23223A' }}>Import Investors</h1>
-      <p style={{ color: '#6B6980', fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>
+      <h1 style={{ fontSize: 26, marginBottom: 8, fontFamily: "Inter, sans-serif", color: '#0b1b33' }}>Import Investors</h1>
+      <p style={{ color: '#5b6b82', fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>
         Upload an Excel file (any number of sheets) or a CSV. Columns like Name/Investor,
         Email, Sector, Amount, City, Country, Website, LinkedIn are automatically detected
         and matched, whatever order they're in. Everything is read in your browser, then
@@ -103,7 +103,7 @@ export default function ImportInvestorsPage() {
         Supabase project.
       </p>
 
-      <div style={{ border: '2px dashed #D9D5F5', background: '#FAF9FE', borderRadius: 20, padding: 40 }}>
+      <div style={{ border: '2px dashed #cfe2f9', background: '#f5f9fd', borderRadius: 20, padding: 40 }}>
         <input
           type="file"
           accept=".xlsx,.xls,.csv"
@@ -113,14 +113,14 @@ export default function ImportInvestorsPage() {
         />
       </div>
 
-      {status && <p style={{ fontSize: 14, color: '#4B4860', marginTop: 20 }}>{status}</p>}
+      {status && <p style={{ fontSize: 14, color: '#25364f', marginTop: 20 }}>{status}</p>}
 
       {progress && (
-        <div style={{ background: '#ECEBF5', borderRadius: 8, height: 10, overflow: 'hidden', marginTop: 12 }}>
+        <div style={{ background: '#e4ecf5', borderRadius: 8, height: 10, overflow: 'hidden', marginTop: 12 }}>
           <div
             style={{
               width: `${(progress.done / progress.total) * 100}%`,
-              background: '#4F3FE0',
+              background: '#1380f0',
               height: '100%',
               transition: 'width 0.2s',
             }}
@@ -128,13 +128,13 @@ export default function ImportInvestorsPage() {
         </div>
       )}
       {progress && (
-        <p style={{ fontSize: 12, color: '#9997AC', marginTop: 6 }}>
+        <p style={{ fontSize: 12, color: '#8a96a8', marginTop: 6 }}>
           {progress.done.toLocaleString()} / {progress.total.toLocaleString()}
         </p>
       )}
 
       {summary && (
-        <p style={{ marginTop: 20, fontSize: 14, fontWeight: 700, color: '#4F3FE0', fontFamily: "'Sora', sans-serif" }}>{summary}</p>
+        <p style={{ marginTop: 20, fontSize: 14, fontWeight: 700, color: '#1380f0', fontFamily: "Inter, sans-serif" }}>{summary}</p>
       )}
       </div>
     </div>
