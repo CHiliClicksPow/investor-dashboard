@@ -11,6 +11,7 @@ export default function DealsPage() {
   const [deals, setDeals] = useState<any[]>([]);
   const [investorCount, setInvestorCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<string>('startup_consultant');
 
   async function setRole(id: string, role: string) {
     const { error } = await supabase.from('deals').update({ created_by_role: role }).eq('id', id);
@@ -67,14 +68,38 @@ export default function DealsPage() {
           <p style={{ color: '#5b6b82' }}>No deals yet — create your first one.</p>
         )}
 
-        {groups.map((g) =>
-          g.key === 'none' && g.items.length === 0 ? null : (
-            <div key={g.key} style={{ marginBottom: 34 }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 12 }}>
-                <h2 style={{ fontSize: 18, margin: 0, color: '#0b1b33', fontFamily: 'Inter, sans-serif' }}>{g.title}</h2>
-                <span style={{ fontSize: 13, color: '#5b6b82' }}>{g.items.length} {g.items.length === 1 ? 'deal' : 'deals'}</span>
-              </div>
-              {!loading && g.items.length === 0 && <p style={{ color: '#8a96a8', fontSize: 13, margin: 0 }}>No deals here yet.</p>}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 22 }}>
+          {groups
+            .filter((g) => g.key !== 'none' || g.items.length > 0)
+            .map((g) => {
+              const active = tab === g.key;
+              return (
+                <button
+                  key={g.key}
+                  onClick={() => setTab(g.key)}
+                  style={{
+                    border: active ? '1px solid #1380f0' : '1px solid #cfe2f9',
+                    background: active ? '#1380f0' : '#f5f9fd',
+                    color: active ? '#fff' : '#1380f0',
+                    borderRadius: 999,
+                    padding: '10px 20px',
+                    fontSize: 14,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    fontFamily: 'Inter, sans-serif',
+                  }}
+                >
+                  {g.title} ({g.items.length})
+                </button>
+              );
+            })}
+        </div>
+
+        {(() => {
+          const g = groups.find((x) => x.key === tab) || groups[0];
+          return (
+            <div>
+              {!loading && g.items.length === 0 && <p style={{ color: '#8a96a8', fontSize: 14, margin: 0 }}>No deals here yet.</p>}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {g.items.map((d) => (
                   <div key={d.id} style={{ background: '#FFFFFF', border: '1px solid #e4ecf5', borderRadius: 16, padding: '22px 26px' }}>
@@ -96,8 +121,8 @@ export default function DealsPage() {
                 ))}
               </div>
             </div>
-          )
-        )}
+          );
+        })()}
       </div>
       <PortfolioMarquee />
     </div>
