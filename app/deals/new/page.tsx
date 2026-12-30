@@ -11,6 +11,7 @@ export default function NewDealPage() {
   const router = useRouter();
   const supabase = createClient();
 
+  const [role, setRole] = useState<'startup_consultant' | 'investment_analyst' | ''>('');
   const [companyName, setCompanyName] = useState('');
   const [oneLiner, setOneLiner] = useState('');
   const [sector, setSector] = useState('');
@@ -27,6 +28,10 @@ export default function NewDealPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!role) {
+      setError('Please choose who you are: Startup consultant or Investment analyst.');
+      return;
+    }
     setSaving(true);
     setError(null);
 
@@ -45,6 +50,7 @@ export default function NewDealPage() {
           info_notes: notes || null,
           investor_preference: investorPreference.trim() || null,
           status: 'active',
+          created_by_role: role,
           created_by: userData.user?.id,
         })
         .select()
@@ -99,6 +105,37 @@ export default function NewDealPage() {
         </p>
 
         <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #e4ecf5', borderRadius: 16, padding: 32, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <Field label="Who are you?" required>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              {([['startup_consultant', 'Startup consultant'], ['investment_analyst', 'Investment analyst']] as const).map(([val, label]) => {
+                const on = role === val;
+                return (
+                  <button
+                    type="button"
+                    key={val}
+                    onClick={() => { setRole(val); setError(null); }}
+                    aria-pressed={on}
+                    style={{
+                      flex: '1 1 220px',
+                      textAlign: 'left',
+                      padding: '14px 18px',
+                      borderRadius: 12,
+                      cursor: 'pointer',
+                      fontFamily: 'Inter, sans-serif',
+                      fontSize: 15,
+                      fontWeight: 700,
+                      color: on ? '#0b1b33' : '#5b6b82',
+                      background: on ? '#e7f1fd' : '#fff',
+                      border: on ? '2px solid #1380f0' : '1px solid #dfe6ee',
+                    }}
+                  >
+                    {on ? '● ' : '○ '}{label}
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+
           <Field label="Company name" required>
             <input style={inputStyle} value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
           </Field>

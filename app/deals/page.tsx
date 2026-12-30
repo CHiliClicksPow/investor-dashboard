@@ -12,6 +12,22 @@ export default function DealsPage() {
   const [investorCount, setInvestorCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
+  async function setRole(id: string, role: string) {
+    const { error } = await supabase.from('deals').update({ created_by_role: role }).eq('id', id);
+    if (!error) setDeals((prev) => prev.map((d) => (d.id === id ? { ...d, created_by_role: role } : d)));
+  }
+
+  const groups = [
+    { key: 'startup_consultant', title: 'Startup consultant' },
+    { key: 'investment_analyst', title: 'Investment analyst' },
+    { key: 'none', title: 'Role not set' },
+  ].map((g) => ({
+    ...g,
+    items: deals
+      .filter((d) => (g.key === 'none' ? !d.created_by_role : d.created_by_role === g.key))
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))),
+  }));
+
   useEffect(() => {
     supabase
       .from('deals')
@@ -51,34 +67,44 @@ export default function DealsPage() {
           <p style={{ color: '#5b6b82' }}>No deals yet — create your first one.</p>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {deals.map((d) => (
-            <Link
-              key={d.id}
-              href={`/deals/${d.id}`}
-              style={{
-                display: 'block',
-                background: '#FFFFFF',
-                border: '1px solid #e4ecf5',
-                borderRadius: 16,
-                padding: '22px 26px',
-                textDecoration: 'none',
-                color: '#0b1b33',
-              }}
-            >
-              <div style={{ fontWeight: 700, fontSize: 18, fontFamily: "Inter, sans-serif" }}>{d.company_name}</div>
-              <div style={{ color: '#5b6b82', fontSize: 13, marginTop: 4 }}>
-                {[d.sector, d.stage, d.geography].filter(Boolean).join(' · ') || 'No details yet'}
-                {d.funding_ask ? ` · Asking $${Number(d.funding_ask).toLocaleString()}` : ''}
+        {groups.map((g) =>
+          g.key === 'none' && g.items.length === 0 ? null : (
+            <div key={g.key} style={{ marginBottom: 34 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 12 }}>
+                <h2 style={{ fontSize: 18, margin: 0, color: '#0b1b33', fontFamily: 'Inter, sans-serif' }}>{g.title}</h2>
+                <span style={{ fontSize: 13, color: '#5b6b82' }}>{g.items.length} {g.items.length === 1 ? 'deal' : 'deals'}</span>
               </div>
-            </Link>
-          ))}
-        </div>
+              {!loading && g.items.length === 0 && <p style={{ color: '#8a96a8', fontSize: 13, margin: 0 }}>No deals here yet.</p>}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {g.items.map((d) => (
+                  <div key={d.id} style={{ background: '#FFFFFF', border: '1px solid #e4ecf5', borderRadius: 16, padding: '22px 26px' }}>
+                    <Link href={`/deals/${d.id}`} style={{ display: 'block', textDecoration: 'none', color: '#0b1b33' }}>
+                      <div style={{ fontWeight: 700, fontSize: 18, fontFamily: 'Inter, sans-serif' }}>{d.company_name}</div>
+                      <div style={{ color: '#5b6b82', fontSize: 13, marginTop: 4 }}>
+                        {[d.sector, d.stage, d.geography].filter(Boolean).join(' · ') || 'No details yet'}
+                        {d.funding_ask ? ` · Asking $${Number(d.funding_ask).toLocaleString()}` : ''}
+                      </div>
+                    </Link>
+                    {g.key === 'none' && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, alignItems: 'center' }}>
+                        <span style={{ fontSize: 12, color: '#8a96a8' }}>Who created this?</span>
+                        <button onClick={() => setRole(d.id, 'startup_consultant')} style={chipBtn}>Startup consultant</button>
+                        <button onClick={() => setRole(d.id, 'investment_analyst')} style={chipBtn}>Investment analyst</button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )
+        )}
       </div>
       <PortfolioMarquee />
     </div>
   );
 }
+
+const chipBtn: React.CSSProperties = { border: '1px solid #cfe2f9', background: '#f5f9fd', color: '#1380f0', borderRadius: 999, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'Inter, sans-serif' };
 
 const styles: Record<string, React.CSSProperties> = {
   statCard: {
